@@ -1,0 +1,18 @@
+# Placeholder CI: runs on every push and pull request but checks nothing yet.
+# When enabled, the steps will be:
+#   uv sync --locked
+#   uv run pre-commit run --all-files
+#   uv run pytest
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Placeholder
+        run: echo "No CI checks yet."

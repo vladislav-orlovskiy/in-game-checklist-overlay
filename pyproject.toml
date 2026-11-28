@@ -1,0 +1,40 @@
+[project]
+name = "in-game-checklist-overlay"
+version = "0.1.0"
+description = "A small, semi-transparent, always-on-top daily checklist that sits over borderless-windowed games on Windows."
+readme = "README.md"
+license = "GPL-3.0-only"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pyside6>=6.12",
+    "pydantic>=2.10",
+]
+
+[project.scripts]
+checklist-overlay = "checklist_overlay.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4",
+    "pyinstaller>=6.11",
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/checklist_overlay"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "N"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
