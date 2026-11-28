@@ -6,6 +6,14 @@ dailies, weeklies and notes you would otherwise keep in your head.
 > **Status: early boilerplate.** The project structure, design and data model
 > are in place; the overlay window itself is not written yet.
 
+![The checklist panel in the top-right corner of a game](docs/images/overlay-in-game.png)
+
+![Numbered list, bullet list and the Notes tab](docs/images/overlay-tabs.png)
+
+*Design mockups, not screenshots of the running app (it doesn't exist yet). The
+game scene is a drawn placeholder. The images follow
+[docs/design/DESIGN.md](docs/design/DESIGN.md).*
+
 ## What it will do
 
 - A 264 px panel pinned over the game, dark and semi-transparent.
