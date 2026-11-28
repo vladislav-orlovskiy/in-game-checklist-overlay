@@ -1,0 +1,147 @@
+/*
+ * The application's single stylesheet, applied to the QApplication at startup.
+ * Widgets select rules by objectName or a "class" dynamic property; no widget
+ * calls setStyleSheet itself. Values come from docs/design/DESIGN.md.
+ *
+ * Qt stylesheets have no variables, so the palette is listed here once and
+ * repeated below. Change a colour in DESIGN.md and here together.
+ *   panel        rgba(17, 18, 21, 0.78)   #111215 at 78 %
+ *   panel border rgba(255, 255, 255, 0.09)
+ *   text         #e6e6e6
+ *   text strong  #c9ccd2   (markers, tab captions)
+ *   muted / done #8a909a
+ *   icon         #9aa0aa
+ *   accent       #e3b341
+ *
+ * Draft: no widgets exist yet, so these selectors are the planned names.
+ */
+
+QWidget#overlayPanel {
+    background-color: rgba(17, 18, 21, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 8px;
+    color: #e6e6e6;
+    font-family: "Inter", "Segoe UI";
+    font-size: 13px;
+}
+
+/* Tab strip: checklist tabs, the + button and the pinned Notes tab */
+QPushButton[class="tab"] {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 7px 2px 6px 2px;
+    color: #8a909a;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+QPushButton[class="tab"]:hover {
+    color: #e6e6e6;
+}
+
+QPushButton[class="tab"]:checked {
+    color: #e6e6e6;
+    border-bottom: 2px solid #e3b341;
+}
+
+/* 24 px icon buttons: list style, lock, collapse */
+QToolButton[class="iconButton"] {
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    min-width: 24px;
+    min-height: 24px;
+}
+
+QToolButton[class="iconButton"]:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+QToolButton[class="iconButton"]:checked {
+    background-color: rgba(227, 179, 65, 0.14);
+}
+
+/* Progress line: "2/4" and the reset countdown */
+QLabel[class="progressCount"] {
+    color: #e3b341;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+QLabel[class="meta"] {
+    color: #8a909a;
+    font-size: 11px;
+}
+
+QProgressBar#tabProgress {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-radius: 1px;
+    max-height: 2px;
+}
+
+QProgressBar#tabProgress::chunk {
+    background-color: #e3b341;
+    border-radius: 1px;
+}
+
+/* Objective rows */
+QWidget[class="objectiveRow"]:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+QLabel[class="objectiveText"] {
+    color: #e6e6e6;
+    font-size: 13px;
+}
+
+QLabel[class="objectiveText"][done="true"] {
+    color: #8a909a;
+}
+
+/* Add-objective field and the Notes text area */
+QLineEdit#addObjectiveEdit,
+QPlainTextEdit#notesEdit {
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 5px;
+    color: #e6e6e6;
+    padding: 0 8px;
+    selection-background-color: rgba(227, 179, 65, 0.35);
+}
+
+QLineEdit#addObjectiveEdit {
+    min-height: 30px;
+    font-size: 12px;
+}
+
+QLineEdit#addObjectiveEdit:focus,
+QPlainTextEdit#notesEdit:focus {
+    border-color: #e3b341;
+}
+
+/* Right-click menu on a checklist tab */
+QMenu {
+    background-color: rgba(28, 30, 35, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    padding: 4px;
+    color: #e6e6e6;
+    font-size: 12px;
+}
+
+QMenu::item {
+    padding: 6px 8px;
+    border-radius: 4px;
+}
+
+QMenu::item:selected {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+QMenu::separator {
+    height: 1px;
+    margin: 4px 0;
+    background: rgba(255, 255, 255, 0.10);
+}
