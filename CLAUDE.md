@@ -45,11 +45,20 @@ implementations subclass it:
 | Interface | Module | Implementations |
 | --- | --- | --- |
 | `StateStore` | `storage/statestore.py` | `JsonStateStore` |
+| `ResetSchedule` | `core/resetschedule.py` | `LocalMidnightResetSchedule` |
 | `GameDetector` | `detection/gamedetector.py` | `WindowsGameDetector` (stub) |
-| `OverlayWindowControl` | `osintegration/overlaywindowcontrol.py` | `WindowsOverlayWindowControl` (stub) |
+| `OverlayWindowControl` | `osintegration/overlaywindowcontrol.py` | `QtOverlayWindowControl` (in use), `WindowsOverlayWindowControl` (stub) |
 
 Code depends on the interface, and the concrete class is chosen in one place
-at startup. New behaviour that someone may want to swap gets its own
+at startup: `app/overlayapplication.py`.
+
+### State flows one way
+
+`OverlayController` (`core/overlaycontroller.py`) owns the `OverlayState`.
+Every change goes through one of its methods, which emits `stateChanged` and
+schedules a save. `OverlayWindow.refresh()` redraws from the state. Widgets
+never edit the models directly; they emit signals that the window connects to
+controller methods. New behaviour that someone may want to swap gets its own
 interface the same way.
 
 ### One class per module
@@ -67,8 +76,12 @@ of values are enums (`models/enums.py`), not string constants.
 - **One stylesheet**: `assets/styles/overlay.qss`, applied to the
   `QApplication`. Select rules by `objectName` or a `class` property. Never
   call `setStyleSheet` with a literal.
-- Bundled assets go through the `compile-resources` skill; the `.qrc`/`.rcc`
-  are generated, never edited by hand.
+- Bundled assets go through the `compile-resources` skill
+  (`--resources assets`); `assets/resources.qrc` and `assets/resources.rcc` are
+  generated, never edited by hand. Forms compile with the `compile-ui` skill.
+  README.md lists the equivalent manual commands.
+- Custom widgets expose colours to the stylesheet as `qproperty-` properties
+  (see `ItemMarker`).
 - Widgets wire signals and display models. Logic (resets, storage, detection)
   lives outside the widget classes.
 

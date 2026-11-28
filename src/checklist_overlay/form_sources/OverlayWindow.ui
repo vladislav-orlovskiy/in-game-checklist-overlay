@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>OverlayWindow</class>
+ <widget class="QWidget" name="OverlayWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>264</width>
+    <height>320</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Checklist Overlay</string>
+  </property>
+  <layout class="QVBoxLayout" name="windowLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="sizeConstraint">
+    <enum>QLayout::SizeConstraint::SetFixedSize</enum>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="overlayPanel">
+     <property name="minimumSize">
+      <size>
+       <width>264</width>
+       <height>0</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>264</width>
+       <height>16777215</height>
+      </size>
+     </property>
+     <layout class="QVBoxLayout" name="panelLayout">
+      <property name="spacing">
+       <number>0</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QWidget" name="tabRow" native="true">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <layout class="QHBoxLayout" name="tabRowLayout">
+         <property name="spacing">
+          <number>8</number>
+         </property>
+         <property name="leftMargin">
+          <number>10</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>10</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="gripLabel">
+           <property name="toolTip">
+            <string>Drag to move. Right-click for more.</string>
+           </property>
+           <property name="pixmap">
+            <pixmap resource="../../../assets/resources.qrc">:/icons/grip.svg</pixmap>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="TabStrip" name="tabStrip" native="true">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+             <horstretch>1</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="tabDivider">
+           <property name="minimumSize">
+            <size>
+             <width>1</width>
+             <height>14</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>1</width>
+             <height>14</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="notesTabButton">
+           <property name="cursor">
+            <cursorShape>PointingHandCursor</cursorShape>
+           </property>
+           <property name="text">
+            <string>NOTES</string>
+           </property>
+           <property name="icon">
+            <iconset resource="../../../assets/resources.qrc">
+             <normaloff>:/icons/notes.svg</normaloff>:/icons/notes.svg</iconset>
+           </property>
+           <property name="iconSize">
+            <size>
+             <width>11</width>
+             <height>11</height>
+            </size>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">tab</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="metaRow" native="true">
+        <layout class="QHBoxLayout" name="metaRowLayout">
+         <property name="spacing">
+          <number>4</number>
+         </property>
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>4</number>
+         </property>
+         <property name="rightMargin">
+          <number>6</number>
+         </property>
+         <property name="bottomMargin">
+          <number>2</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="progressLabel">
+           <property name="text">
+            <string notr="true">0/0</string>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">progressCount</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="metaLabel">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+             <horstretch>1</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">meta</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="listStyleButton">
+           <property name="toolTip">
+            <string>Switch between numbered list and bullets</string>
+           </property>
+           <property name="icon">
+            <iconset resource="../../../assets/resources.qrc">
+             <normaloff>:/icons/list-numbered.svg</normaloff>
+             <normalon>:/icons/list-bullet.svg</normalon>:/icons/list-numbered.svg</iconset>
+           </property>
+           <property name="iconSize">
+            <size>
+             <width>15</width>
+             <height>15</height>
+            </size>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">iconButton</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="lockButton">
+           <property name="toolTip">
+            <string>Lock: clicks pass through to the game. Unlock from the tray icon.</string>
+           </property>
+           <property name="icon">
+            <iconset resource="../../../assets/resources.qrc">
+             <normaloff>:/icons/lock-open.svg</normaloff>
+             <normalon>:/icons/lock-closed.svg</normalon>:/icons/lock-open.svg</iconset>
+           </property>
+           <property name="iconSize">
+            <size>
+             <width>14</width>
+             <height>14</height>
+            </size>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">iconButton</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QToolButton" name="collapseButton">
+           <property name="toolTip">
+            <string>Collapse or expand</string>
+           </property>
+           <property name="icon">
+            <iconset resource="../../../assets/resources.qrc">
+             <normaloff>:/icons/chevron-up.svg</normaloff>
+             <normalon>:/icons/chevron-down.svg</normalon>:/icons/chevron-up.svg</iconset>
+           </property>
+           <property name="iconSize">
+            <size>
+             <width>14</width>
+             <height>14</height>
+            </size>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
+           <property name="class" stdset="0">
+            <string notr="true">iconButton</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QWidget" name="progressRow" native="true">
+        <layout class="QVBoxLayout" name="progressRowLayout">
+         <property name="leftMargin">
+          <number>12</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>12</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QProgressBar" name="tabProgress">
+           <property name="maximum">
+            <number>100</number>
+           </property>
+           <property name="textVisible">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QStackedWidget" name="bodyStack">
+        <widget class="QWidget" name="checklistPage">
+         <layout class="QVBoxLayout" name="checklistPageLayout">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="emptyLabel">
+            <property name="text">
+             <string>No objectives yet. Add the first one below.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+            <property name="class" stdset="0">
+             <string notr="true">emptyHint</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QWidget" name="allDoneRow" native="true">
+            <layout class="QHBoxLayout" name="allDoneRowLayout">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <property name="leftMargin">
+              <number>12</number>
+             </property>
+             <property name="topMargin">
+              <number>12</number>
+             </property>
+             <property name="rightMargin">
+              <number>8</number>
+             </property>
+             <property name="bottomMargin">
+              <number>8</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="allDoneLabel">
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                 <horstretch>1</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <property name="text">
+                <string>All done</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">allDone</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QToolButton" name="showListButton">
+               <property name="cursor">
+                <cursorShape>PointingHandCursor</cursorShape>
+               </property>
+               <property name="text">
+                <string>show list</string>
+               </property>
+               <property name="class" stdset="0">
+                <string notr="true">rowAction</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="ChecklistView" name="checklistView" native="true"/>
+          </item>
+          <item>
+           <widget class="QWidget" name="addRow" native="true">
+            <layout class="QVBoxLayout" name="addRowLayout">
+             <property name="leftMargin">
+              <number>8</number>
+             </property>
+             <property name="topMargin">
+              <number>2</number>
+             </property>
+             <property name="rightMargin">
+              <number>8</number>
+             </property>
+             <property name="bottomMargin">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QLineEdit" name="addObjectiveEdit">
+               <property name="placeholderText">
+                <string>+ Add objective, Enter to save</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="notesPage">
+         <layout class="QVBoxLayout" name="notesPageLayout">
+          <property name="leftMargin">
+           <number>8</number>
+          </property>
+          <property name="topMargin">
+           <number>4</number>
+          </property>
+          <property name="rightMargin">
+           <number>8</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
+          <item>
+           <widget class="QPlainTextEdit" name="notesEdit">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>200</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>200</height>
+             </size>
+            </property>
+            <property name="placeholderText">
+             <string>Anything: codes, coordinates, reminders…</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>TabStrip</class>
+   <extends>QWidget</extends>
+   <header>checklist_overlay.widgets.customqtwidgets.tabstrip</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ChecklistView</class>
+   <extends>QWidget</extends>
+   <header>checklist_overlay.widgets.customqtwidgets.checklistview</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources>
+  <include location="../../../assets/resources.qrc"/>
+ </resources>
+ <connections/>
+</ui>

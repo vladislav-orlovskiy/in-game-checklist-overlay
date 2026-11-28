@@ -3,29 +3,36 @@
 A small, semi-transparent checklist that stays on top of your game, for the
 dailies, weeklies and notes you would otherwise keep in your head.
 
-> **Status: early boilerplate.** The project structure, design and data model
-> are in place; the overlay window itself is not written yet.
+> **Status: first working version, not yet tested on Windows.** The panel,
+> tabs, lists, Notes, resets, saving and tray icon work. Handing focus back to
+> the game and automatic show/hide on game detection are not done yet.
 
 ![The checklist panel in the top-right corner of a game](docs/images/overlay-in-game.png)
 
 ![Numbered list, bullet list and the Notes tab](docs/images/overlay-tabs.png)
 
-*Design mockups, not screenshots of the running app (it doesn't exist yet). The
-game scene is a drawn placeholder. The images follow
-[docs/design/DESIGN.md](docs/design/DESIGN.md).*
+*Captured from the running app (rendered offscreen on Linux with the Inter
+font; on Windows it falls back to Segoe UI if Inter is not installed). The game
+scene behind the panel is a drawn placeholder.*
 
-## What it will do
+## What it does
 
 - A 264 px panel pinned over the game, dark and semi-transparent.
 - Checklist tabs (Daily and Weekly to start, add your own), each shown as a
   numbered list or bullet points, switchable from the panel.
 - A fixed **Notes** tab for plain text.
-- Optional automatic reset per tab: daily or weekly.
-- Ticking items does not take focus from the game. Typing a new objective does,
-  and focus goes back to the game when you press Enter.
-- Shows itself when a game is in front and hides when you switch away, using
-  game detection that Windows already provides (planned, not yet prototyped).
+- Optional automatic reset per tab: daily at local midnight, weekly at
+  midnight on Monday (right-click a tab).
+- Lock mode: clicks pass through the panel to the game; unlock from the tray
+  icon. The tray icon also shows, hides and quits the overlay.
 - **No settings.** Everything is changed directly on the panel.
+
+Planned, not built yet:
+
+- Ticking items without taking focus from the game, and handing focus back
+  after typing (needs native Windows calls).
+- Showing itself when a game is in front and hiding when you switch away,
+  using game detection that Windows already provides.
 
 The design is described in [docs/design/DESIGN.md](docs/design/DESIGN.md).
 
@@ -95,6 +102,38 @@ Add a dependency (use `--dev` for development-only tools):
 uv add <package>
 ```
 
+### After changing a form, an icon or the stylesheet
+
+Forms (`src/checklist_overlay/form_sources/*.ui`) compile to
+`src/checklist_overlay/forms/*.py`, and everything in `assets/` compiles into
+`assets/resources.rcc`. Both outputs are committed; never edit them by hand.
+
+With Claude Code and the `qt-ui-standards` plugin, run `/qt-compile-ui` and
+`/qt-compile-resources`. By hand, the equivalent commands are:
+
+```bash
+uv run pyside6-uic --no-autoconnection src/checklist_overlay/form_sources/OverlayWindow.ui -o src/checklist_overlay/forms/OverlayWindow.py
+```
+
+Then delete the `import resources_rc` line from the generated file.
+
+```bash
+uv run pyside6-rcc assets/resources.qrc -o assets/resources.rcc --binary --compress 9 --compress-algo zlib --threshold 0
+```
+
+`assets/resources.qrc` lists every file under `assets/`; add new files to it
+(or regenerate it with the plugin) before compiling.
+
+In a dev checkout the stylesheet is read straight from
+`assets/styles/overlay.qss`, so style edits show on the next start without
+recompiling. The built executable uses the copy in the bundle.
+
+To open the form in Qt Designer with the custom widgets:
+
+```bash
+PYSIDE_DESIGNER_PLUGINS=designer uv run pyside6-designer src/checklist_overlay/form_sources/OverlayWindow.ui
+```
+
 ### Building the executable
 
 ```bash
@@ -109,20 +148,34 @@ a Windows executable.
 
 ```
 src/checklist_overlay/
+    app/             QApplication subclass (start-up wiring) and the tray icon
+    core/            OverlayController (all state changes), reset schedules
     models/          data model (Pydantic): checklists, items, overlay state
     storage/         StateStore interface and its JSON implementation
-    detection/       GameDetector interface and the Windows implementation
-    osintegration/   OverlayWindowControl interface: click-through, focus hand-back
+    detection/       GameDetector interface and the Windows implementation (stub)
+    osintegration/   OverlayWindowControl interface; Qt version and Windows stub
+    widgets/
+        customqtwidgets/  TabStrip, ChecklistView, ChecklistRow, ItemMarker
+        windows/          OverlayWindow
+    form_sources/    Qt Designer .ui files
+    forms/           generated from form_sources/ (do not edit)
 assets/
     icons/           SVG icons
     styles/          overlay.qss, the single application stylesheet
+    resources.qrc    list of bundled files (generated)
+    resources.rcc    compiled bundle (generated)
+designer/            registers the custom widgets with Qt Designer
 docs/design/         design spec
-tests/               pytest tests
+tests/               pytest tests, including offscreen window tests
 checklist-overlay.spec   PyInstaller build
 ```
 
-Extension points are abstract base classes (`StateStore`, `GameDetector`,
-`OverlayWindowControl`). Subclass one to swap in a different behaviour.
+Extension points are abstract base classes (`StateStore`, `ResetSchedule`,
+`GameDetector`, `OverlayWindowControl`). Subclass one to swap in a different
+behaviour.
+
+Your lists are saved to `state.json` in the per-user data folder
+(`%LOCALAPPDATA%\in-game-checklist-overlay\` on Windows).
 
 ## License
 

@@ -25,7 +25,7 @@ Assets in the repository:
 | Width | 264 px, height follows content |
 | Background | `#111215` at 78 % opacity, fixed (not user-adjustable) |
 | Border | 1 px `rgba(255,255,255,0.09)`, radius 8 px |
-| Shadow | `0 6px 24px rgba(0,0,0,0.35)` |
+| Shadow | `0 6px 24px rgba(0,0,0,0.35)` in the mockups; **not built** (a drop shadow on a translucent top-level window needs extra margins and repaint cost) |
 | Text | always fully opaque; only the background is translucent |
 | Blur behind | none (Qt cannot blur what is behind a window on Windows without native calls) |
 
@@ -61,7 +61,7 @@ Inter, falling back to Segoe UI.
 
 | Role | Size / weight |
 | --- | --- |
-| Tab caption | 11 px / 600, upper case, 0.08 em tracking |
+| Tab caption | 11 px / 600, upper case, 0.08 em tracking (tracking **not built**: Qt stylesheets have no letter-spacing) |
 | Objective | 13 px / 400 |
 | Meta (progress line, hints) | 11 px / 400 |
 | Marker number | 10 px / 600, tabular figures |
@@ -97,19 +97,34 @@ The marker is the checkbox. Clicking anywhere on the row ticks it.
 | Focus | 2 px accent outline, 2 px offset | same |
 
 Done rows: text muted with a strike-through. Row hover: `rgba(255,255,255,0.05)`.
-Hovering a row also shows "edit · delete".
+Hovering a row also shows "edit" and "delete" links. Double-clicking a row also
+edits it: Enter saves, Esc cancels.
 
 ## States
 
 | State | Behaviour |
 | --- | --- |
 | Expanded | default, as above |
-| Collapsed | header pill only: active tab, `2/4`, "next: <first open item>", progress bar |
-| Locked | clicks pass through to the game; background drops to 55 %, tab strip and done items hidden, lock icon in accent. Unlock from the tray icon (there are no hotkeys) |
+| Collapsed | tab row plus the progress line, which reads `2/4 Daily · next: <first open item>` |
+| Locked | clicks pass through to the game; background drops to 55 %, tab row, add field and done items hidden, progress line reads `2/4 Daily · next: …`, lock icon in accent. Unlock from the tray icon (there are no hotkeys) |
 | All done | the list is replaced by "All dailies done" with a "show list" link |
 | Empty tab | "No objectives yet. Add the first one below." |
 
 The panel remembers its position, collapsed and locked state, and the open tab.
+
+## Other controls
+
+- Drag the panel by the grip, the tab row background or the progress line.
+- Right-click the grip: Hide overlay, Quit.
+- Tray icon: click to show or hide; menu has Show/Hide overlay, Unlock overlay,
+  Quit. Without a system tray, the lock button is disabled.
+
+## Reset times
+
+Daily tabs reset at 00:00 local time, weekly tabs at 00:00 on Monday. Changing a
+tab's auto-reset starts counting from that moment. The schedule is the
+`ResetSchedule` extension point, so per-game reset times can be added later
+without a settings screen.
 
 ## Icons
 
