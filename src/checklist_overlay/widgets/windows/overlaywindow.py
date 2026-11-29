@@ -2,8 +2,8 @@
 
 from uuid import UUID
 
-from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer
-from PySide6.QtGui import QGuiApplication, QMouseEvent, QMoveEvent
+from PySide6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
+from PySide6.QtGui import QGuiApplication, QHideEvent, QMouseEvent, QMoveEvent, QShowEvent
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSizePolicy, QWidget
 
 from checklist_overlay.core.overlaycontroller import OverlayController
@@ -11,6 +11,7 @@ from checklist_overlay.forms.OverlayWindow import Ui_OverlayWindow
 from checklist_overlay.models import Checklist, ListStyle
 from checklist_overlay.osintegration.overlaywindowcontrol import OverlayWindowControl
 from checklist_overlay.widgets.restyle import set_style_property
+from checklist_overlay.widgets.windows.unlockbuttonwindow import UnlockButtonWindow
 
 _SCREEN_MARGIN = 24
 _POSITION_SAVE_DELAY_MS = 300
@@ -23,7 +24,6 @@ class OverlayWindow(QWidget):
         self,
         controller: OverlayController,
         window_control: OverlayWindowControl,
-        can_unlock: bool = True,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -31,7 +31,6 @@ class OverlayWindow(QWidget):
         self.ui.setupUi(self)
         self._controller = controller
         self._window_control = window_control
-        self._can_unlock = can_unlock
         self._applied_click_through = False
         self._showing_completed_list = False
         self._drag_offset: QPoint | None = None
@@ -48,6 +47,14 @@ class OverlayWindow(QWidget):
         self._position_timer.setSingleShot(True)
         self._position_timer.setInterval(_POSITION_SAVE_DELAY_MS)
         self._position_timer.timeout.connect(self._save_position)
+
+        # While locked the panel is click-through, so the lock button is hidden
+        # (keeping its space) and this separate window takes clicks in its place.
+        self._unlock_window = UnlockButtonWindow(self)
+        self._unlock_window.unlockRequested.connect(lambda: controller.set_locked(False))
+        lock_policy = self.ui.lockButton.sizePolicy()
+        lock_policy.setRetainSizeWhenHidden(True)
+        self.ui.lockButton.setSizePolicy(lock_policy)
 
         self._connect_signals()
         self._place_initially()
@@ -70,7 +77,7 @@ class OverlayWindow(QWidget):
         ui.notesTabButton.clicked.connect(controller.open_notes)
 
         ui.listStyleButton.clicked.connect(controller.toggle_list_style)
-        ui.lockButton.clicked.connect(lambda: controller.set_locked(True))
+        ui.lockButton.clicked.connect(controller.set_locked)
         ui.collapseButton.clicked.connect(controller.set_collapsed)
         ui.showListButton.clicked.connect(self._show_completed_list)
 
@@ -103,9 +110,7 @@ class OverlayWindow(QWidget):
         ui.collapseButton.setVisible(not state.locked)
         ui.collapseButton.setChecked(state.collapsed)
         ui.lockButton.setChecked(state.locked)
-        ui.lockButton.setEnabled(self._can_unlock and not state.locked)
-        if not self._can_unlock:
-            ui.lockButton.setToolTip("Locking needs a system tray to unlock from.")
+        ui.lockButton.setVisible(not state.locked)
 
         if notes_open:
             self._show_notes(state.notes, state.collapsed)
@@ -115,6 +120,9 @@ class OverlayWindow(QWidget):
 
         self._apply_click_through(state.locked)
         self.adjustSize()
+        self._sync_unlock_window()
+        # The layout settles after the resize is processed; place it again then.
+        QTimer.singleShot(0, self._sync_unlock_window)
 
     def _show_notes(self, notes: str, collapsed: bool) -> None:
         ui = self.ui
@@ -168,6 +176,22 @@ class OverlayWindow(QWidget):
             return
         self._applied_click_through = locked
         self._window_control.set_click_through(self, locked)
+
+    def _sync_unlock_window(self) -> None:
+        """Show the unlock button over the lock button while locked and visible."""
+        if not (self._controller.state.locked and self.isVisible()):
+            self._unlock_window.hide()
+            return
+        button = self.ui.lockButton
+        self._unlock_window.cover(QRect(button.mapToGlobal(QPoint(0, 0)), button.size()))
+
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 (Qt override)
+        super().showEvent(event)
+        self._sync_unlock_window()
+
+    def hideEvent(self, event: QHideEvent) -> None:  # noqa: N802 (Qt override)
+        super().hideEvent(event)
+        self._unlock_window.hide()
 
     # User actions ----------------------------------------------------------
 

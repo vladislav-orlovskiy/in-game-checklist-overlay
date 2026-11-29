@@ -23,8 +23,9 @@ scene behind the panel is a drawn placeholder.*
 - A fixed **Notes** tab for plain text.
 - Optional automatic reset per tab: daily at local midnight, weekly at
   midnight on Monday (right-click a tab).
-- Lock mode: clicks pass through the panel to the game; unlock from the tray
-  icon. The tray icon also shows, hides and quits the overlay.
+- Lock mode: clicks pass through the panel to the game, except on the lock
+  button: press it again to unlock. The tray icon can also unlock, and shows,
+  hides and quits the overlay.
 - **No settings.** Everything is changed directly on the panel.
 
 Planned, not built yet:

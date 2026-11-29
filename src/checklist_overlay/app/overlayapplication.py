@@ -34,10 +34,8 @@ class OverlayApplication(QApplication):
         self.controller = OverlayController(
             JsonStateStore(self._state_path()), LocalMidnightResetSchedule(), parent=self
         )
+        self.window = OverlayWindow(self.controller, QtOverlayWindowControl())
         tray_available = QSystemTrayIcon.isSystemTrayAvailable()
-        self.window = OverlayWindow(
-            self.controller, QtOverlayWindowControl(), can_unlock=tray_available
-        )
         self.tray = OverlayTrayIcon(self.controller, self.window) if tray_available else None
 
         self._reset_timer = QTimer(self)

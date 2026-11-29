@@ -219,7 +219,7 @@
          <item>
           <widget class="QToolButton" name="lockButton">
            <property name="toolTip">
-            <string>Lock: clicks pass through to the game. Unlock from the tray icon.</string>
+            <string>Lock: clicks pass through to the game. Press again to unlock.</string>
            </property>
            <property name="icon">
             <iconset resource="../../../assets/resources.qrc">

@@ -106,7 +106,7 @@ edits it: Enter saves, Esc cancels.
 | --- | --- |
 | Expanded | default, as above |
 | Collapsed | tab row plus the progress line, which reads `2/4 Daily · next: <first open item>` |
-| Locked | clicks pass through to the game; background drops to 55 %, tab row, add field and done items hidden, progress line reads `2/4 Daily · next: …`, lock icon in accent. Unlock from the tray icon (there are no hotkeys) |
+| Locked | clicks pass through to the game; background drops to 55 %, tab row, add field and done items hidden, progress line reads `2/4 Daily · next: …`, lock icon in accent. The lock button alone stays clickable: press it again to unlock. The tray icon can unlock too (there are no hotkeys) |
 | All done | the list is replaced by "All dailies done" with a "show list" link |
 | Empty tab | "No objectives yet. Add the first one below." |
 
@@ -117,7 +117,10 @@ The panel remembers its position, collapsed and locked state, and the open tab.
 - Drag the panel by the grip, the tab row background or the progress line.
 - Right-click the grip: Hide overlay, Quit.
 - Tray icon: click to show or hide; menu has Show/Hide overlay, Unlock overlay,
-  Quit. Without a system tray, the lock button is disabled.
+  Quit.
+- While locked, the lock button is a separate tiny window laid over its slot
+  (`UnlockButtonWindow`). It is not click-through and never takes focus, so it
+  is the one spot on a locked panel that catches clicks.
 
 ## Reset times
 

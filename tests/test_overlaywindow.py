@@ -1,7 +1,7 @@
 """Drives the real overlay window offscreen, the way a user would click and type."""
 
 import pytest
-from PySide6.QtCore import QEvent, QResource, Qt
+from PySide6.QtCore import QEvent, QPoint, QResource, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QWidget
 
@@ -125,6 +125,35 @@ def test_locking_turns_on_click_through_and_hides_editing(window, window_control
     assert not window.ui.addRow.isVisible()
     window._controller.set_locked(False)
     assert window_control.click_through_calls == [True, False]
+
+
+def test_pressing_the_lock_button_again_unlocks(window, window_control):
+    QTest.mouseClick(window.ui.lockButton, Qt.MouseButton.LeftButton)
+    settle()
+    unlock_window = window._unlock_window
+    lock_button = window.ui.lockButton
+    assert unlock_window.isVisible()
+    assert not lock_button.isVisible()
+    assert unlock_window.geometry().topLeft() == lock_button.mapToGlobal(QPoint(0, 0))
+    assert unlock_window.size() == lock_button.size()
+
+    QTest.mouseClick(unlock_window.ui.unlockButton, Qt.MouseButton.LeftButton)
+    settle()
+    assert not window._controller.state.locked
+    assert window_control.click_through_calls == [True, False]
+    assert not unlock_window.isVisible()
+    assert lock_button.isVisible()
+    assert not lock_button.isChecked()
+
+
+def test_hiding_the_locked_overlay_hides_the_unlock_button(window):
+    window._controller.set_locked(True)
+    settle()
+    window.hide()
+    assert not window._unlock_window.isVisible()
+    window.show()
+    settle()
+    assert window._unlock_window.isVisible()
 
 
 def test_collapse_hides_the_body(window):

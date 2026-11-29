@@ -259,7 +259,7 @@ class Ui_OverlayWindow(object):
         self.listStyleButton.setToolTip(QCoreApplication.translate("OverlayWindow", u"Switch between numbered list and bullets", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
-        self.lockButton.setToolTip(QCoreApplication.translate("OverlayWindow", u"Lock: clicks pass through to the game. Unlock from the tray icon.", None))
+        self.lockButton.setToolTip(QCoreApplication.translate("OverlayWindow", u"Lock: clicks pass through to the game. Press again to unlock.", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.collapseButton.setToolTip(QCoreApplication.translate("OverlayWindow", u"Collapse or expand", None))

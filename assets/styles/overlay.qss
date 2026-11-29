@@ -99,7 +99,8 @@ QToolButton[class="iconButton"]:hover {
     background-color: rgba(255, 255, 255, 0.08);
 }
 
-QToolButton#lockButton:checked {
+QToolButton#lockButton:checked,
+QToolButton#unlockButton:checked {
     background-color: rgba(227, 179, 65, 0.14);
 }
 
