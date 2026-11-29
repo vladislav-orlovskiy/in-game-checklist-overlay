@@ -1,0 +1,17 @@
+<RCC>
+  <qresource prefix="">
+    <file>icons/app.svg</file>
+    <file>icons/check.svg</file>
+    <file>icons/chevron-down.svg</file>
+    <file>icons/chevron-up.svg</file>
+    <file>icons/grip.svg</file>
+    <file>icons/list-bullet.svg</file>
+    <file>icons/list-numbered.svg</file>
+    <file>icons/lock-closed.svg</file>
+    <file>icons/lock-open.svg</file>
+    <file>icons/notes.svg</file>
+    <file>icons/plus.svg</file>
+    <file>icons/reset.svg</file>
+    <file>styles/overlay.qss</file>
+  </qresource>
+</RCC>

@@ -5,27 +5,52 @@
  *
  * Qt stylesheets have no variables, so the palette is listed here once and
  * repeated below. Change a colour in DESIGN.md and here together.
- *   panel        rgba(17, 18, 21, 0.78)   #111215 at 78 %
+ *   panel        rgba(17, 18, 21, 0.78)   #111215 at 78 %  (55 % when locked)
  *   panel border rgba(255, 255, 255, 0.09)
  *   text         #e6e6e6
  *   text strong  #c9ccd2   (markers, tab captions)
  *   muted / done #8a909a
  *   icon         #9aa0aa
  *   accent       #e3b341
- *
- * Draft: no widgets exist yet, so these selectors are the planned names.
+ *   menu / dialog background #1c1e23
  */
 
-QWidget#overlayPanel {
+QWidget {
+    font-family: "Inter", "Segoe UI";
+    font-size: 13px;
+    color: #e6e6e6;
+}
+
+/* Panel ------------------------------------------------------------------ */
+
+QFrame#overlayPanel {
     background-color: rgba(17, 18, 21, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 8px;
-    color: #e6e6e6;
-    font-family: "Inter", "Segoe UI";
-    font-size: 13px;
 }
 
-/* Tab strip: checklist tabs, the + button and the pinned Notes tab */
+QFrame#overlayPanel[locked="true"] {
+    background-color: rgba(17, 18, 21, 0.55);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+QWidget#tabRow {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+QFrame#tabDivider {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Tab strip: checklist tabs, the + button and the pinned Notes tab -------- */
+
+QScrollArea#tabScroll,
+QWidget#tabScrollContents,
+QScrollArea#tabScroll QWidget#qt_scrollarea_viewport {
+    background: transparent;
+    border: none;
+}
+
 QPushButton[class="tab"] {
     background: transparent;
     border: none;
@@ -45,7 +70,18 @@ QPushButton[class="tab"]:checked {
     border-bottom: 2px solid #e3b341;
 }
 
-/* 24 px icon buttons: list style, lock, collapse */
+QLineEdit#tabNameEdit {
+    min-height: 20px;
+    max-height: 20px;
+    padding: 0 5px;
+    font-size: 11px;
+    border: 1px solid #e3b341;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Icon buttons: + tab, list style, lock, collapse ------------------------- */
+
 QToolButton[class="iconButton"] {
     background: transparent;
     border: none;
@@ -54,15 +90,22 @@ QToolButton[class="iconButton"] {
     min-height: 24px;
 }
 
+QToolButton#addTabButton {
+    min-width: 20px;
+    min-height: 20px;
+}
+
 QToolButton[class="iconButton"]:hover {
     background-color: rgba(255, 255, 255, 0.08);
 }
 
-QToolButton[class="iconButton"]:checked {
+QToolButton#lockButton:checked,
+QToolButton#unlockButton:checked {
     background-color: rgba(227, 179, 65, 0.14);
 }
 
-/* Progress line: "2/4" and the reset countdown */
+/* Progress line: "2/4" and the reset countdown ---------------------------- */
+
 QLabel[class="progressCount"] {
     color: #e3b341;
     font-size: 11px;
@@ -78,6 +121,7 @@ QProgressBar#tabProgress {
     background-color: rgba(255, 255, 255, 0.08);
     border: none;
     border-radius: 1px;
+    min-height: 2px;
     max-height: 2px;
 }
 
@@ -86,7 +130,12 @@ QProgressBar#tabProgress::chunk {
     border-radius: 1px;
 }
 
-/* Objective rows */
+/* Objective rows ---------------------------------------------------------- */
+
+QWidget[class="objectiveRow"] {
+    background: transparent;
+}
+
 QWidget[class="objectiveRow"]:hover {
     background-color: rgba(255, 255, 255, 0.05);
 }
@@ -98,22 +147,70 @@ QLabel[class="objectiveText"] {
 
 QLabel[class="objectiveText"][done="true"] {
     color: #8a909a;
+    text-decoration: line-through;
 }
 
-/* Add-objective field and the Notes text area */
+ItemMarker {
+    font-size: 10px;
+    font-weight: 600;
+    qproperty-accentColor: #e3b341;
+    qproperty-borderColor: rgba(255, 255, 255, 0.30);
+    qproperty-borderHoverColor: rgba(255, 255, 255, 0.60);
+    qproperty-textColor: #c9ccd2;
+    qproperty-checkColor: #111214;
+}
+
+QToolButton[class="rowAction"] {
+    background: transparent;
+    border: none;
+    padding: 0 2px;
+    color: #8a909a;
+    font-size: 11px;
+}
+
+QToolButton[class="rowAction"]:hover {
+    color: #e6e6e6;
+}
+
+QLineEdit[class="inlineEdit"] {
+    min-height: 24px;
+    padding: 0 6px;
+    border: 1px solid #e3b341;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+QLabel[class="emptyHint"] {
+    padding: 14px 12px 6px 12px;
+    color: #8a909a;
+    font-size: 12px;
+}
+
+QLabel[class="allDone"] {
+    color: #e6e6e6;
+    font-size: 13px;
+}
+
+/* Add-objective field and the Notes text area ----------------------------- */
+
 QLineEdit#addObjectiveEdit,
 QPlainTextEdit#notesEdit {
     background-color: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 5px;
     color: #e6e6e6;
-    padding: 0 8px;
     selection-background-color: rgba(227, 179, 65, 0.35);
 }
 
 QLineEdit#addObjectiveEdit {
     min-height: 30px;
+    padding: 0 8px;
     font-size: 12px;
+}
+
+QPlainTextEdit#notesEdit {
+    padding: 4px;
+    font-size: 13px;
 }
 
 QLineEdit#addObjectiveEdit:focus,
@@ -121,18 +218,18 @@ QPlainTextEdit#notesEdit:focus {
     border-color: #e3b341;
 }
 
-/* Right-click menu on a checklist tab */
+/* Menus, tooltips and the delete confirmation ----------------------------- */
+
 QMenu {
-    background-color: rgba(28, 30, 35, 0.97);
+    background-color: #1c1e23;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 6px;
     padding: 4px;
-    color: #e6e6e6;
     font-size: 12px;
 }
 
 QMenu::item {
-    padding: 6px 8px;
+    padding: 6px 20px 6px 8px;
     border-radius: 4px;
 }
 
@@ -140,8 +237,37 @@ QMenu::item:selected {
     background-color: rgba(255, 255, 255, 0.07);
 }
 
+QMenu::item:disabled {
+    color: #8a909a;
+}
+
 QMenu::separator {
     height: 1px;
     margin: 4px 0;
     background: rgba(255, 255, 255, 0.10);
+}
+
+QToolTip {
+    background-color: #1c1e23;
+    color: #e6e6e6;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 4px 6px;
+    font-size: 11px;
+}
+
+QMessageBox {
+    background-color: #1c1e23;
+}
+
+QMessageBox QPushButton {
+    min-width: 64px;
+    min-height: 26px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+QMessageBox QPushButton:hover {
+    border-color: #e3b341;
 }

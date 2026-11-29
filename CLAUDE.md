@@ -12,8 +12,11 @@ Guidance for Claude Code and contributors working in this repository.
 - **Games in windowed or borderless mode only.** Exclusive fullscreen can't be
   supported without injecting into the game, which we never do: no DLL
   injection, no graphics API hooks.
-- **No global hotkeys or keyboard/mouse hooks.** Anti-cheat may flag them. The
-  tray icon is the way back from locked (click-through) mode.
+- **No global hotkeys or keyboard/mouse hooks.** Anti-cheat may flag them.
+  The way back from locked (click-through) mode is pressing the lock button
+  again: while locked it is a separate, non-click-through window
+  (`UnlockButtonWindow`) laid over its slot. The tray icon can also unlock.
+  (Owner's decision, 2026-11-29, after testing on Windows.)
 - **Game detection uses what Windows already provides**, and the overlay shows
   while a game is in front and hides otherwise. Which Windows signal to use is
   not decided yet. Candidates are the games Xbox Game Bar has recorded and
@@ -45,11 +48,20 @@ implementations subclass it:
 | Interface | Module | Implementations |
 | --- | --- | --- |
 | `StateStore` | `storage/statestore.py` | `JsonStateStore` |
+| `ResetSchedule` | `core/resetschedule.py` | `LocalMidnightResetSchedule` |
 | `GameDetector` | `detection/gamedetector.py` | `WindowsGameDetector` (stub) |
-| `OverlayWindowControl` | `osintegration/overlaywindowcontrol.py` | `WindowsOverlayWindowControl` (stub) |
+| `OverlayWindowControl` | `osintegration/overlaywindowcontrol.py` | `QtOverlayWindowControl` (in use), `WindowsOverlayWindowControl` (stub) |
 
 Code depends on the interface, and the concrete class is chosen in one place
-at startup. New behaviour that someone may want to swap gets its own
+at startup: `app/overlayapplication.py`.
+
+### State flows one way
+
+`OverlayController` (`core/overlaycontroller.py`) owns the `OverlayState`.
+Every change goes through one of its methods, which emits `stateChanged` and
+schedules a save. `OverlayWindow.refresh()` redraws from the state. Widgets
+never edit the models directly; they emit signals that the window connects to
+controller methods. New behaviour that someone may want to swap gets its own
 interface the same way.
 
 ### One class per module
@@ -67,8 +79,12 @@ of values are enums (`models/enums.py`), not string constants.
 - **One stylesheet**: `assets/styles/overlay.qss`, applied to the
   `QApplication`. Select rules by `objectName` or a `class` property. Never
   call `setStyleSheet` with a literal.
-- Bundled assets go through the `compile-resources` skill; the `.qrc`/`.rcc`
-  are generated, never edited by hand.
+- Bundled assets go through the `compile-resources` skill
+  (`--resources assets`); `assets/resources.qrc` and `assets/resources.rcc` are
+  generated, never edited by hand. Forms compile with the `compile-ui` skill.
+  README.md lists the equivalent manual commands.
+- Custom widgets expose colours to the stylesheet as `qproperty-` properties
+  (see `ItemMarker`).
 - Widgets wire signals and display models. Logic (resets, storage, detection)
   lives outside the widget classes.
 

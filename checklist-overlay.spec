@@ -5,7 +5,7 @@
 a = Analysis(
     ["src/checklist_overlay/__main__.py"],
     pathex=["src"],
-    datas=[("assets", "assets")],
+    datas=[("assets/resources.rcc", "assets")],
 )
 pyz = PYZ(a.pure)
 exe = EXE(

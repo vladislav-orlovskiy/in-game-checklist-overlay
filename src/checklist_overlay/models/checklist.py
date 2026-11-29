@@ -11,7 +11,7 @@ from checklist_overlay.models.enums import ListStyle, ResetPeriod
 class ChecklistItem(BaseModel):
     """One objective in a checklist."""
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, validate_assignment=True)
 
     id: UUID = Field(default_factory=uuid4)
     text: str = Field(min_length=1)
@@ -21,7 +21,7 @@ class ChecklistItem(BaseModel):
 class Checklist(BaseModel):
     """A user-created checklist tab, such as "Daily" or "Weekly"."""
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, validate_assignment=True)
 
     id: UUID = Field(default_factory=uuid4)
     name: str = Field(min_length=1)
