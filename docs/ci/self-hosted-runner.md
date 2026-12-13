@@ -6,12 +6,16 @@ started jobs for this repository (each job ended with no runner assigned).
 
 | | |
 | --- | --- |
-| Image | `myoung34/github-runner:2.338.2-ubuntu-noble` ([source](https://github.com/myoung34/docker-github-actions-runner)) |
+| Image | `ghcr.io/actions/actions-runner:2.338.2`, GitHub's official runner image ([Dockerfile](https://github.com/actions/runner/blob/main/images/Dockerfile)) |
 | Container name | `github-runner-overlay` |
 | Runner name | `unraid-overlay-1` |
 | Labels | `self-hosted`, `linux`, `x64` (automatic) and `unraid` |
 | Workflow target | `runs-on: [self-hosted, linux, unraid]` |
-| Registration data | `/mnt/user/appdata/github-runner-overlay/` |
+| Runner files and registration | Docker named volume `github-runner-overlay`, mounted at `/home/runner` |
+
+The official image contains only the runner (in `/home/runner`, running as user
+`runner`). It has no start-up script, so the `docker run` command below supplies
+one: register once if not registered yet, then start the runner.
 
 ## 1. Lock down fork pull requests first
 
@@ -31,11 +35,12 @@ a default: a fork can edit it.
 Other safeguards in the setup below:
 
 - **No Docker socket or `--privileged` flag**, so a job cannot reach the host's
-  Docker or other containers.
+  Docker or other containers. The image includes the docker CLI, but with no
+  socket it has nothing to talk to. The image gives the `runner` user
+  passwordless `sudo`, so a job can be root *inside* the container; these two
+  flags are what keep it there.
 - **No long-lived token on the server.** It registers once with a one-hour
-  registration token and keeps its registration in the appdata folder.
-- **`UNSET_CONFIG_VARS=true`**, so the runner's settings are not visible to
-  workflow steps.
+  registration token, then unsets it before the runner starts.
 
 ## 2. Get a registration token
 
@@ -45,40 +50,31 @@ for one hour. Do not paste it anywhere else.
 
 ## 3. Start the container on Unraid
 
-In the Unraid web terminal (or over SSH), create the folder:
-
-```bash
-mkdir -p /mnt/user/appdata/github-runner-overlay
-```
-
-Start the runner. Replace `PASTE_TOKEN_HERE` with the token from step 2:
+In the Unraid web terminal (or over SSH), replace `PASTE_TOKEN_HERE` with the
+token from step 2 and run:
 
 ```bash
 docker run -d --name github-runner-overlay --restart unless-stopped \
-  -e RUNNER_SCOPE=repo \
-  -e REPO_URL=https://github.com/vladislav-orlovskiy/in-game-checklist-overlay \
-  -e RUNNER_NAME=unraid-overlay-1 \
-  -e LABELS=unraid \
   -e RUNNER_TOKEN=PASTE_TOKEN_HERE \
-  -e CONFIGURED_ACTIONS_RUNNER_FILES_DIR=/runner/data \
-  -e DISABLE_AUTOMATIC_DEREGISTRATION=true \
-  -e UNSET_CONFIG_VARS=true \
-  -v /mnt/user/appdata/github-runner-overlay:/runner/data \
-  myoung34/github-runner:2.338.2-ubuntu-noble
+  -v github-runner-overlay:/home/runner \
+  ghcr.io/actions/actions-runner:2.338.2 \
+  bash -c 'if [ ! -f .runner ]; then ./config.sh --unattended --url https://github.com/vladislav-orlovskiy/in-game-checklist-overlay --token "$RUNNER_TOKEN" --name unraid-overlay-1 --labels unraid --replace || exit 1; fi; unset RUNNER_TOKEN; exec ./run.sh'
 ```
 
-What the settings do:
+What it does:
 
-- **`CONFIGURED_ACTIONS_RUNNER_FILES_DIR`** keeps the registration in the
-  appdata folder, so restarts and Unraid reboots reuse it instead of needing a
-  new token.
-- **`DISABLE_AUTOMATIC_DEREGISTRATION`** stops the container from unregistering
-  itself whenever it is stopped. Without it, every restart would need a fresh
-  token.
+- **`-v github-runner-overlay:/home/runner`** is a *named* volume (not a folder
+  path). On first start Docker copies the runner from the image into it. The
+  registration files (`.runner`, `.credentials`) are written there too, so
+  restarts and Unraid reboots skip registration.
+- **The `bash -c` command** registers only when `.runner` is missing, adds the
+  `unraid` label, then hands over to `run.sh`. `--replace` takes over the name
+  if an older registration with the same name exists.
 
 Using Unraid's Docker tab instead of the terminal: **Add Container**, repository
-`myoung34/github-runner:2.338.2-ubuntu-noble`, add each `-e` above as a Variable
-and the `-v` as a Path, restart policy "unless-stopped".
+`ghcr.io/actions/actions-runner:2.338.2`, a Variable `RUNNER_TOKEN`, and the
+`bash -c '…'` part in **Post Arguments** (advanced view). The Docker tab only
+offers folder paths, not named volumes, so the terminal command is simpler here.
 
 ## 4. Check it registered
 
@@ -88,13 +84,13 @@ docker logs --tail 20 github-runner-overlay
 
 Look for `Connected to GitHub` and `Listening for Jobs`. On GitHub, **Settings →
 Actions → Runners** should list `unraid-overlay-1` as **Idle** with the labels
-`self-hosted`, `Linux`, `X64`, `unraid`. Then re-run the latest CI run, or push a
-commit; the `checks` job should be picked up by this runner.
+`self-hosted`, `Linux`, `X64`, `unraid`. CI runs that were waiting in the queue
+start on it right away.
 
 ## Changing labels
 
-Labels added at registration come from `LABELS`. To change them later without
-re-registering:
+The `--labels` flag in step 3 sets labels only at registration. To change them
+later without re-registering:
 
 - **On GitHub:** Settings → Actions → Runners → `unraid-overlay-1`, then edit
   the labels.
@@ -122,19 +118,30 @@ If you rename or remove the `unraid` label, change `runs-on` in
 
 ## Updating and removing
 
-- **Runner software** updates itself (auto-update is on). GitHub stops sending
-  jobs to runners that fall too far behind, so leave this on.
-- **Image:** bump the pinned tag in step 3 and in this file, then recreate the
-  container. The registration in appdata is reused.
-- **Remove:** `docker rm -f github-runner-overlay`, then delete the runner under
-  Settings → Actions → Runners, and delete
-  `/mnt/user/appdata/github-runner-overlay`.
+- **Runner software** updates itself inside the volume (auto-update is on by
+  default). GitHub stops sending jobs to runners that fall too far behind, so
+  leave this on.
+- **Image tag:** because the runner lives in the named volume, a new image tag
+  alone does not replace it. To start from a newer image: remove the container
+  and the volume (below), then repeat steps 2–3 with the new tag.
+- **Remove:**
+
+```bash
+docker rm -f github-runner-overlay
+```
+
+```bash
+docker volume rm github-runner-overlay
+```
+
+  Then delete `unraid-overlay-1` under Settings → Actions → Runners.
 
 ## When CI starts running real checks
 
-The image is Ubuntu 24.04; its package list is in the image's
-`build/config.json`. Not checked: whether it already has `uv` or the system
-libraries Qt needs. The enabled CI will need to install uv in a step (for
-example `astral-sh/setup-uv`) and run the tests with `QT_QPA_PLATFORM=offscreen`.
-The offscreen tests pass on Linux, but in a bare Ubuntu container they first
-needed `libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3`.
+The image is Ubuntu 24.04 (the .NET runtime-deps base) with the runner and the
+docker CLI. Not checked: whether it has `uv` or the system libraries Qt needs.
+The enabled CI will need to install uv in a step (for example
+`astral-sh/setup-uv`) and run the tests with `QT_QPA_PLATFORM=offscreen`. The
+offscreen tests pass on Linux, but in a bare Ubuntu container they first needed
+`libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3`. The `runner` user
+has passwordless `sudo`, so a CI step can `sudo apt-get install -y` them.
