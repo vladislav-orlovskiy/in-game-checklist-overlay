@@ -120,4 +120,8 @@ uv run pyinstaller checklist-overlay.spec
 - Keep what is verified separate from what is assumed, especially for Windows
   API behaviour.
 - CI (`.github/workflows/ci.yml`) is a placeholder. The checks it will run
-  are listed in the file.
+  are listed in the file. It runs on a self-hosted runner on the owner's Unraid
+  server (`runs-on: [self-hosted, linux, unraid]`); setup, labels and the
+  fork-PR safety rules are in `docs/ci/self-hosted-runner.md`. Cloud sessions
+  cannot reach the GitHub Actions runner API, so runner registration and label
+  changes are done by the owner.
