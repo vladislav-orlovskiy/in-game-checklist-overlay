@@ -2,11 +2,13 @@
 
 import sys
 
+from checklist_overlay.app.overlayapplication import OverlayApplication
+
 
 def main() -> int:
-    # Boilerplate only: the overlay window is not implemented yet.
-    print("In-Game Checklist Overlay: UI not implemented yet.", file=sys.stderr)
-    return 0
+    app = OverlayApplication(sys.argv)
+    app.start()
+    return app.exec()
 
 
 if __name__ == "__main__":

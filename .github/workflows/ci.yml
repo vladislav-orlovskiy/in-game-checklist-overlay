@@ -3,6 +3,10 @@
 #   uv sync --locked
 #   uv run pre-commit run --all-files
 #   uv run pytest
+#
+# Runs on the self-hosted runner on the owner's Unraid server
+# (docs/ci/self-hosted-runner.md). GitHub-hosted runners never started jobs
+# for this repository.
 name: CI
 
 on:
@@ -11,7 +15,13 @@ on:
 
 jobs:
   checks:
-    runs-on: windows-latest
+    # Skip pull requests from forks so outside code never reaches the home
+    # server by default. A fork can edit this file, so the real protection is
+    # the repository setting that requires approval for fork pull requests.
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, unraid]
     steps:
       - uses: actions/checkout@v4
       - name: Placeholder

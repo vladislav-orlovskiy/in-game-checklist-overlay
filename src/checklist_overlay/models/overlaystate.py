@@ -3,7 +3,7 @@
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from checklist_overlay.models.checklist import Checklist
 from checklist_overlay.models.enums import ListStyle, ResetPeriod
@@ -19,13 +19,17 @@ def _default_checklists() -> list[Checklist]:
 class OverlayState(BaseModel):
     """Checklists, the fixed Notes tab and where the panel was left.
 
-    ``active_checklist_id`` is ``None`` while the Notes tab is open.
+    ``active_checklist_id`` is the checklist tab last opened; ``notes_open`` says
+    whether the Notes tab is showing instead.
     """
+
+    model_config = ConfigDict(validate_assignment=True)
 
     schema_version: Literal[1] = 1
     checklists: list[Checklist] = Field(default_factory=_default_checklists)
     notes: str = ""
     active_checklist_id: UUID | None = None
+    notes_open: bool = False
     position: tuple[int, int] | None = None
     collapsed: bool = False
     locked: bool = False
