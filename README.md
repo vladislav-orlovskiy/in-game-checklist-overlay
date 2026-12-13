@@ -145,6 +145,24 @@ The result is in `dist/ChecklistOverlay/`; run `ChecklistOverlay.exe` from
 there. PyInstaller builds for the system it runs on, so build on Windows to get
 a Windows executable.
 
+### CI and forks
+
+CI runs only on the maintainer's **self-hosted** runner
+(`runs-on: [self-hosted, linux, unraid]`), not on GitHub-hosted runners. Setup
+is in [docs/ci/self-hosted-runner.md](docs/ci/self-hosted-runner.md).
+
+If you fork this repository, its CI jobs will wait in the queue forever, because
+your fork has no runner with those labels. Either:
+
+- **run your own self-hosted runner** with the label `unraid` (or any label you
+  then put in `runs-on`), following the same guide; or
+- **switch to GitHub-hosted runners** by changing `runs-on` in
+  `.github/workflows/ci.yml`, for example to `windows-latest` or
+  `ubuntu-latest`. On Linux, the tests need `QT_QPA_PLATFORM=offscreen`.
+
+Pull requests from forks to this repository do not run CI automatically; the
+maintainer runs the checks.
+
 ### Project layout
 
 ```

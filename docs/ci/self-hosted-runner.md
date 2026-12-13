@@ -138,6 +138,20 @@ If you rename or remove the `unraid` label, change `runs-on` in
   Settings → Actions → Runners, and delete
   `/mnt/user/appdata/github-runner-overlay`.
 
+## Forks of this repository
+
+CI only targets self-hosted runners, by decision (2026-12-13). GitHub cannot
+fall back to a GitHub-hosted runner when no self-hosted one is free: a job runs
+only on a runner that has all its `runs-on` labels, and waits in the queue
+otherwise. So in a fork, CI jobs queue forever until the fork owner either:
+
+- runs their own self-hosted runner with the `unraid` label (this guide, with
+  their repository URL in `REPO_URL`); or
+- changes `runs-on` in `.github/workflows/ci.yml` to a GitHub-hosted image such
+  as `windows-latest` or `ubuntu-latest`.
+
+The README says the same under "CI and forks".
+
 ## When CI starts running real checks
 
 The image is Ubuntu 24.04; its package list is in the image's
